@@ -1,5 +1,7 @@
 #pragma once
 
+#include <algorithm>
+
 #pragma region TYPES
 
 namespace ut
@@ -110,6 +112,43 @@ namespace ut
     };
     
     #pragma endregion // Colour
+
+    #pragma region Rect2
+    /** @struct Rect2
+     * @brief A 2D rectangle used for space regions and collisions.
+     * @brief It has four variables: x, y, width and height.
+     * @brief Example:
+     * ```cpp
+     * Rect2 rect(15, 15, 6.5, 1.6);
+     * cout << "x: " rect.x << endl;
+     * cout << "y: " rect.y << endl;
+     * cout << "width: " rect.width << endl;
+     * cout << "height: " rect.height << endl;
+     * ```
+     */
+    struct Rect2
+    {
+        Rect2();
+        Rect2(float r_x, float r_y, float r_width, float r_height);
+
+        float x;
+        float y;
+        float width;
+        float height;
+
+        bool contains(float x_p, float y_p) const;
+        bool intersects(const Rect2& other) const;
+        Rect2 intersection(const Rect2& other) const;
+
+        bool  operator ==(const Rect2& other) const;
+        bool  operator !=(const Rect2& other) const;
+        Rect2  operator +(const Vec2& other) const;
+        Rect2  operator -(const Vec2& other) const;
+        Rect2& operator +=(const Vec2& other);
+        Rect2& operator -=(const Vec2& other);
+    };
+
+    #pragma endregion // Rect2
 }
 #pragma endregion // TYPES
 
@@ -131,22 +170,26 @@ ut::Vec2::Vec2(float x_p, float y_p)
 
 bool ut::Vec2::operator ==(const Vec2& other) const
 {
-    return x == other.x && y == other.y;
+    return x == other.x &&
+    y == other.y;
 }
 
 bool ut::Vec2::operator !=(const Vec2& other) const
 {
-    return !(x == other.x && y == other.y);
+    return !(x == other.x &&
+    y == other.y);
 }
 
 bool ut::Vec2::operator >(const Vec2& other) const
 {
-    return x > other.x && y > other.y;
+    return x > other.x &&
+    y > other.y;
 }
 
 bool ut::Vec2::operator <(const Vec2& other) const
 {
-    return x < other.x && y < other.y;
+    return x < other.x &&
+    y < other.y;
 }
 
 ut::Vec2 ut::Vec2::operator +(const Vec2& other) const
@@ -217,22 +260,30 @@ ut::Vec3::Vec3(float x_p, float y_p, float z_p)
 
 bool ut::Vec3::operator ==(const Vec3& other) const
 {
-    return x == other.x && y == other.y && z == other.z;
+    return x == other.x &&
+    y == other.y &&
+    z == other.z;
 }
 
 bool ut::Vec3::operator !=(const Vec3& other) const
 {
-    return !(x == other.x && y == other.y && z == other.z);
+    return !(x == other.x &&
+    y == other.y &&
+    z == other.z);
 }
 
 bool ut::Vec3::operator >(const Vec3& other) const
 {
-    return x > other.x && y > other.y && z > other.z;
+    return x > other.x &&
+    y > other.y &&
+    z > other.z;
 }
 
 bool ut::Vec3::operator <(const Vec3& other) const
 {
-    return x < other.x && y < other.y && z < other.z;
+    return x < other.x &&
+    y < other.y &&
+    z < other.z;
 }
 
 ut::Vec3 ut::Vec3::operator +(const Vec3& other) const
@@ -331,22 +382,34 @@ void ut::Colour::make_valid()
 
 bool ut::Colour::operator ==(const Colour& other) const
 {
-    return r == other.r && g == other.g && b == other.b && a == other.a;
+    return r == other.r &&
+    g == other.g &&
+    b == other.b &&
+    a == other.a;
 }
 
 bool ut::Colour::operator !=(const Colour& other) const
 {
-    return !(r == other.r && g == other.g && b == other.b && a == other.a);
+    return !(r == other.r &&
+    g == other.g &&
+    b == other.b &&
+    a == other.a);
 }
 
 bool ut::Colour::operator >(const Colour& other) const
 {
-    return r > other.r && g > other.g && b > other.b && a > other.a;
+    return r > other.r &&
+    g > other.g &&
+    b > other.b &&
+    a > other.a;
 }
 
 bool ut::Colour::operator <(const Colour& other) const
 {
-    return r < other.r && g < other.g && b < other.b && a < other.a;
+    return r < other.r &&
+    g < other.g &&
+    b < other.b &&
+    a < other.a;
 }
 
 ut::Colour ut::Colour::operator +(const Colour& other) const
@@ -406,5 +469,105 @@ ut::Colour& ut::Colour::operator /=(const Colour& other)
 }
 
 #pragma endregion // Colour
+
+#pragma region Rect2
+
+ut::Rect2::Rect2()
+{
+    x = 0;
+    y = 0;
+    width = 10;
+    height = 10;
+}
+
+ut::Rect2::Rect2(float r_x, float r_y, float r_width, float r_height)
+{
+    x = r_x;
+    y = r_y;
+    width = r_width;
+    height = r_height;
+}
+
+bool ut::Rect2::contains(float x_p, float y_p) const
+{
+    return x_p <= x + width &&
+    x_p >= x &&
+    y_p <= y + height &&
+    y_p >= y;
+}
+
+bool ut::Rect2::intersects(const Rect2& other) const
+{
+    return x <= other.x + other.width &&
+    x + width >= other.x &&
+    y <= other.y + other.height &&
+    y + height >= other.y;
+}
+
+ut::Rect2 ut::Rect2::intersection(const Rect2& other) const
+{
+    float left = std::max(x, other.x);
+    float top = std::max(y, other.y);
+
+    float right = std::min(x + width, other.x + other.width);
+    float bottom = std::min(y + height, other.y + other.height);
+
+    if (right <= left || bottom <= top)
+        return ut::Rect2(0, 0, 0, 0);
+
+    return ut::Rect2(left, top, right - left, bottom - top);
+}
+
+bool ut::Rect2::operator ==(const Rect2& other) const
+{
+    return x == other.x &&
+    y == other.y &&
+    width == other.width &&
+    height == other.height;
+}
+
+bool ut::Rect2::operator !=(const Rect2& other) const
+{
+    return !(x == other.x &&
+    y == other.y &&
+    width == other.width &&
+    height == other.height);
+}
+
+ut::Rect2 ut::Rect2::operator +(const Vec2& other) const
+{
+    return ut::Rect2(
+        x + other.x,
+        y + other.y,
+        width,
+        height
+    );
+}
+
+ut::Rect2 ut::Rect2::operator -(const Vec2& other) const
+{
+    return ut::Rect2(
+        x - other.x,
+        y - other.y,
+        width,
+        height
+    );
+}
+
+ut::Rect2& ut::Rect2::operator +=(const Vec2& other)
+{
+    x += other.x;
+    y += other.y;
+    return *this;
+}
+
+ut::Rect2& ut::Rect2::operator -=(const Vec2& other)
+{
+    x -= other.x;
+    y -= other.y;
+    return *this;
+}
+
+#pragma endregion // Rect2
 
 #pragma endregion // TYPE DECLARATION
