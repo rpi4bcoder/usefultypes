@@ -455,7 +455,7 @@ bool ut::Colour::operator <(const Colour& other) const
 
 ut::Colour ut::Colour::operator +(const Colour& other) const
 {
-    return Colour(r + other.r,g + other.g, b + other.b, static_cast<float>(a + other.a));
+    return Colour(r + other.r, g + other.g, b + other.b, a + other.a);
 }
 
 ut::Colour ut::Colour::operator -(const Colour& other) const
