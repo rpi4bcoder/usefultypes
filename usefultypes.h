@@ -149,6 +149,47 @@ namespace ut
     };
 
     #pragma endregion // Rect2
+
+    #pragma region Rect3
+    /** @struct Rect3
+     * @brief A 3D rectangle used for space regions and collisions.
+     * @brief It has six variables: x, y, z, width, depth and height.
+     * @brief Example:
+     * ```cpp
+     * Rect2 rect(15, 15, 6.5, 1.6);
+     * cout << "x: " rect.x << endl;
+     * cout << "y: " rect.y << endl;
+     * cout << "z: " rect.z << endl;
+     * cout << "width: " rect.width << endl;
+     * cout << "depth: " rect.depth << endl;
+     * cout << "height: " rect.height << endl;
+     * ```
+     */
+    struct Rect3
+    {
+        Rect3();
+        Rect3(float r_x, float r_y, float r_z, float r_width, float r_depth, float r_height);
+
+        float x;
+        float y;
+        float z;
+        float width;
+        float depth;
+        float height;
+
+        bool contains(float x_p, float y_p, float z_p) const;
+        bool intersects(const Rect3& other) const;
+        Rect3 intersection(const Rect3& other) const;
+
+        bool  operator ==(const Rect3& other) const;
+        bool  operator !=(const Rect3& other) const;
+        Rect3  operator +(const Vec3& other) const;
+        Rect3  operator -(const Vec3& other) const;
+        Rect3& operator +=(const Vec3& other);
+        Rect3& operator -=(const Vec3& other);
+    };
+
+    #pragma endregion // Rect3
 }
 #pragma endregion // TYPES
 
@@ -414,7 +455,7 @@ bool ut::Colour::operator <(const Colour& other) const
 
 ut::Colour ut::Colour::operator +(const Colour& other) const
 {
-    return Colour(r + other.r, g + other.g, b + other.b, static_cast<float>(a + other.a));
+    return Colour(r + other.r,g + other.g, b + other.b, static_cast<float>(a + other.a));
 }
 
 ut::Colour ut::Colour::operator -(const Colour& other) const
@@ -569,5 +610,130 @@ ut::Rect2& ut::Rect2::operator -=(const Vec2& other)
 }
 
 #pragma endregion // Rect2
+
+#pragma region Rect3
+
+ut::Rect3::Rect3()
+{
+    x = 0;
+    y = 0;
+    z = 0;
+    width = 10;
+    depth = 10;
+    height = 10;
+}
+
+ut::Rect3::Rect3(float r_x, float r_y, float r_z, float r_width, float r_depth, float r_height)
+{
+    x = r_x;
+    y = r_y;
+    z = r_z;
+    width = r_width;
+    depth = r_depth;
+    height = r_height;
+}
+
+bool ut::Rect3::contains(float x_p, float y_p, float z_p) const
+{
+    return x_p <= x + width &&
+    x_p >= x &&
+    y_p <= y + height &&
+    y_p >= y &&
+    z_p <= z + depth &&
+    z_p >= z;
+}
+
+bool ut::Rect3::intersects(const Rect3& other) const
+{
+    return x <= other.x + other.width &&
+    x + width >= other.x &&
+    y <= other.y + other.height &&
+    y + height >= other.y &&
+    z <= other.z + other.depth &&
+    z + depth >= other.z;
+}
+
+ut::Rect3 ut::Rect3::intersection(const Rect3& other) const
+{
+    float left = std::max(x, other.x);
+    float top = std::max(y, other.y);
+    float front = std::max(z, other.z);
+
+    float right = std::min(x + width, other.x + other.width);
+    float bottom = std::min(y + height, other.y + other.height);
+    float back = std::min(z + depth, other.z + other.depth);
+
+    if (right <= left || bottom <= top || back <= front)
+        return Rect3(0, 0, 0, 0, 0, 0);
+
+    return Rect3(
+        left, top, front,
+        right - left,
+        bottom - top,
+        back - front
+    );
+}
+
+bool ut::Rect3::operator ==(const Rect3& other) const
+{
+    return x == other.x &&
+    y == other.y &&
+    z == other.z &&
+    depth == other.depth &&
+    width == other.width &&
+    height == other.height;
+}
+
+bool ut::Rect3::operator !=(const Rect3& other) const
+{
+    return !(x == other.x &&
+    y == other.y &&
+    z == other.z &&
+    width == other.width &&
+    depth == other.depth &&
+    height == other.height);
+}
+
+ut::Rect3 ut::Rect3::operator +(const Vec3& other) const
+{
+    return Rect3(
+        x + other.x,
+        y + other.y,
+        z + other.z,
+        width,
+        depth,
+        height
+    );
+}
+
+ut::Rect3 ut::Rect3::operator -(const Vec3& other) const
+{
+    return Rect3(
+        x - other.x,
+        y - other.y,
+        z - other.z,
+        width,
+        depth,
+        height
+    );
+}
+
+ut::Rect3& ut::Rect3::operator +=(const Vec3& other)
+{
+    x += other.x;
+    y += other.y;
+    z += other.z;
+    return *this;
+}
+
+ut::Rect3& ut::Rect3::operator -=(const Vec3& other)
+{
+    x -= other.x;
+    y -= other.y;
+    z -= other.z;
+    return *this;
+}
+
+#pragma endregion // Rect3
 
 #pragma endregion // TYPE DECLARATION
