@@ -24,6 +24,8 @@ namespace ut
         float x;
         float y;
         
+        float length_squared();
+
         bool  operator ==(const Vec2& other) const;
         bool  operator !=(const Vec2& other) const;
         bool  operator >(const Vec2& other) const;
@@ -59,6 +61,8 @@ namespace ut
         float y;
         float z;
         
+        float length_squared();
+
         bool  operator ==(const Vec3& other) const;
         bool  operator !=(const Vec3& other) const;
         bool  operator >(const Vec3& other) const;
@@ -170,6 +174,8 @@ namespace ut
         Rect3();
         Rect3(float r_x, float r_y, float r_z, float r_width, float r_depth, float r_height);
 
+        Rect3 length_squared();
+
         float x;
         float y;
         float z;
@@ -207,6 +213,11 @@ ut::Vec2::Vec2(float x_p, float y_p)
 {
     x = x_p;
     y = y_p;
+}
+
+float ut::Vec2::length_squared()
+{
+    return x*x + y*y;
 }
 
 bool ut::Vec2::operator ==(const Vec2& other) const
@@ -297,6 +308,11 @@ ut::Vec3::Vec3(float x_p, float y_p, float z_p)
     x = x_p;
     y = y_p;
     z = z_p;
+}
+
+float ut::Vec3::length_squared()
+{
+    return x*x + y*y + z*z;
 }
 
 bool ut::Vec3::operator ==(const Vec3& other) const
