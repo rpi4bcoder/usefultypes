@@ -1,4 +1,5 @@
 #include <iostream>
+#include <cmath>
 #include "../usefultypes.h"
 
 void check(bool passed, const char* description, int& passedCount, int& testCount)
@@ -25,6 +26,20 @@ int main()
 
     check(zero == ut::Vec2(0, 0), "default constructor initializes to zero", passedCount, testCount);
     check(left == ut::Vec2(20, 12), "value constructor stores both components", passedCount, testCount);
+    check(ut::Vec2(3, 4).length_squared() == 25,
+          "length_squared returns the sum of squared components", passedCount, testCount);
+    check(ut::Vec2(3, 4).length() == 5,
+          "length returns the Euclidean length", passedCount, testCount);
+    const ut::Vec2 normalised = ut::Vec2(3, 4).normalised();
+    check(std::fabs(normalised.x - 0.6f) < 0.0001f &&
+          std::fabs(normalised.y - 0.8f) < 0.0001f,
+          "normalised returns a unit vector in the same direction", passedCount, testCount);
+    const ut::Vec2 normalisedNegative = ut::Vec2(-3, 4).normalised();
+    check(std::fabs(normalisedNegative.x + 0.6f) < 0.0001f &&
+          std::fabs(normalisedNegative.y - 0.8f) < 0.0001f,
+          "normalised preserves negative component directions", passedCount, testCount);
+    check(zero.normalised() == zero,
+          "normalised returns zero for a zero vector", passedCount, testCount);
     check(left == ut::Vec2(20, 12), "== returns true for equal vectors", passedCount, testCount);
     check(!(left == ut::Vec2(20, 11)), "== returns false for different vectors", passedCount, testCount);
     check(left != ut::Vec2(20, 11), "!= returns true for different vectors", passedCount, testCount);

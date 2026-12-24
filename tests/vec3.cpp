@@ -1,4 +1,5 @@
 #include <iostream>
+#include <cmath>
 #include "../usefultypes.h"
 
 void check(bool passed, const char* description, int& passedCount, int& testCount)
@@ -25,6 +26,17 @@ int main()
 
     check(zero == ut::Vec3(0, 0, 0), "default constructor initializes to zero", passedCount, testCount);
     check(left == ut::Vec3(20, 12, 30), "value constructor stores all components", passedCount, testCount);
+    check(ut::Vec3(2, 3, 6).length_squared() == 49,
+          "length_squared returns the sum of squared components", passedCount, testCount);
+    check(ut::Vec3(2, 3, 6).length() == 7,
+          "length returns the Euclidean length", passedCount, testCount);
+    const ut::Vec3 normalised = ut::Vec3(2, -3, 6).normalised();
+    check(std::fabs(normalised.x - 2.0f / 7.0f) < 0.0001f &&
+          std::fabs(normalised.y + 3.0f / 7.0f) < 0.0001f &&
+          std::fabs(normalised.z - 6.0f / 7.0f) < 0.0001f,
+          "normalised returns a unit vector in the same direction", passedCount, testCount);
+    check(zero.normalised() == zero,
+          "normalised returns zero for a zero vector", passedCount, testCount);
     check(left == ut::Vec3(20, 12, 30), "== returns true for equal vectors", passedCount, testCount);
     check(!(left == ut::Vec3(20, 11, 30)), "== returns false for different vectors", passedCount, testCount);
     check(left != ut::Vec3(20, 11, 30), "!= returns true for different vectors", passedCount, testCount);

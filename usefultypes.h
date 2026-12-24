@@ -1,6 +1,7 @@
 #pragma once
 
 #include <algorithm>
+#include <cmath>
 
 #pragma region TYPES
 
@@ -24,7 +25,9 @@ namespace ut
         float x;
         float y;
         
-        float length_squared();
+        float length_squared() const;
+        float length() const;
+        Vec2 normalised() const;
 
         bool  operator ==(const Vec2& other) const;
         bool  operator !=(const Vec2& other) const;
@@ -61,7 +64,9 @@ namespace ut
         float y;
         float z;
         
-        float length_squared();
+        float length_squared() const;
+        float length() const;
+        Vec3 normalised() const;
 
         bool  operator ==(const Vec3& other) const;
         bool  operator !=(const Vec3& other) const;
@@ -215,9 +220,23 @@ ut::Vec2::Vec2(float x_p, float y_p)
     y = y_p;
 }
 
-float ut::Vec2::length_squared()
+float ut::Vec2::length_squared() const
 {
     return x*x + y*y;
+}
+
+float ut::Vec2::length() const
+{
+    return sqrt(length_squared());
+}
+
+ut::Vec2 ut::Vec2::normalised() const
+{
+    const float vector_length = length();
+    if (vector_length == 0)
+        return Vec2();
+
+    return Vec2(x / vector_length, y / vector_length);
 }
 
 bool ut::Vec2::operator ==(const Vec2& other) const
@@ -310,9 +329,23 @@ ut::Vec3::Vec3(float x_p, float y_p, float z_p)
     z = z_p;
 }
 
-float ut::Vec3::length_squared()
+float ut::Vec3::length_squared() const
 {
     return x*x + y*y + z*z;
+}
+
+float ut::Vec3::length() const
+{
+    return sqrt(length_squared());
+}
+
+ut::Vec3 ut::Vec3::normalised() const
+{
+    const float vector_length = length();
+    if (vector_length == 0)
+        return Vec3();
+
+    return Vec3(x / vector_length, y / vector_length, z / vector_length);
 }
 
 bool ut::Vec3::operator ==(const Vec3& other) const
